@@ -35,7 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.auralis.MainViewModel
 import dev.auralis.ui.components.AmbientBackground
-import dev.auralis.ui.components.AuralisBottomBar
+import dev.auralis.ui.components.MucilyBottomBar
 import dev.auralis.ui.components.MiniPlayer
 import dev.auralis.ui.components.topLevelRoutes
 import dev.auralis.ui.screens.DiscoverScreen
@@ -45,17 +45,17 @@ import dev.auralis.ui.screens.LikedScreen
 import dev.auralis.ui.screens.PlayerScreen
 import dev.auralis.ui.screens.PlaylistScreen
 import dev.auralis.ui.screens.StudioScreen
-import dev.auralis.ui.theme.AuralisTheme
+import dev.auralis.ui.theme.MucilyTheme
 import dev.auralis.ui.theme.Ink
 
 @Composable
-fun AuralisRoot(vm: MainViewModel) {
+fun MucilyRoot(vm: MainViewModel) {
     val mood by vm.mood.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val player by vm.playerState.collectAsStateWithLifecycle()
     val library by vm.library.collectAsStateWithLifecycle()
 
-    AuralisTheme(mood) {
+    MucilyTheme(mood) {
         val nav = rememberNavController()
         val snackbar = remember { SnackbarHostState() }
         val backStack by nav.currentBackStackEntryAsState()
@@ -134,7 +134,7 @@ fun AuralisRoot(vm: MainViewModel) {
                                     onNext = { vm.next() },
                                 )
                             }
-                            AuralisBottomBar(
+                            MucilyBottomBar(
                                 currentRoute = route,
                                 onNavigate = { navigateTopLevel(it) },
                                 accent = mood.accent,

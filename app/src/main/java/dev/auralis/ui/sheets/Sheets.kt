@@ -54,10 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.auralis.R
 import dev.auralis.core.LyricLine
 import dev.auralis.core.formatBytes
 import dev.auralis.core.formatDuration
@@ -76,7 +78,7 @@ import dev.auralis.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AuralisSheet(
+fun MucilySheet(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -152,7 +154,7 @@ fun AddToPlaylistSheet(
     onCreateNew: () -> Unit,
 ) {
     if (track == null) return
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Text("Add to playlist", style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text(
             track.title,
@@ -233,11 +235,12 @@ fun DownloadSheet(
     var format by remember { mutableStateOf(initialFormat) }
     var quality by remember { mutableStateOf(initialQuality) }
     val accent = MaterialTheme.colorScheme.primary
+    val appName = stringResource(R.string.app_name)
     val size = remember(format, quality, result.durationMs) {
         dev.auralis.core.estimateBytes(result.durationMs, quality.kbps)
     }
 
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Artwork(result.thumbnail, 64.dp, corner = 16.dp)
             Spacer(Modifier.width(14.dp))
@@ -312,7 +315,7 @@ fun DownloadSheet(
             Text("Download to library", style = MaterialTheme.typography.labelLarge)
         }
         Text(
-            "Runs locally through yt-dlp - no server, no account.",
+            "Runs locally through $appName - no server, no account.",
             style = MaterialTheme.typography.labelMedium,
             color = TextSecondary,
             textAlign = TextAlign.Center,
@@ -333,7 +336,7 @@ fun QueueSheet(
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
 ) {
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Text("Up next", style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text(
             "${queue.size} songs in the queue",
@@ -418,7 +421,7 @@ fun TuneSheet(
         )
     }
 
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Text("Tune this vibe", style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text(
             "Fine-tune ${mood.name}. Changes apply live.",
@@ -517,7 +520,7 @@ fun SleepSheet(
     onDismiss: () -> Unit,
     onPick: (Int) -> Unit,
 ) {
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Text("Sleep timer", style = MaterialTheme.typography.headlineMedium, color = TextPrimary)
         Text(
             if (remainingSeconds > 0L) "Fading out in ${remainingSeconds / 60 + 1} min" else "Playback will fade out gently",
@@ -562,7 +565,7 @@ fun LyricsSheet(
     val currentIndex = lines.indexOfLast { it.timeMs <= positionMs }
     val listState = rememberLazyListState()
 
-    AuralisSheet(onDismiss) {
+    MucilySheet(onDismiss) {
         Text(track.title, style = MaterialTheme.typography.headlineMedium, color = TextPrimary, maxLines = 1)
         Text(track.artist, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
         Spacer(Modifier.height(14.dp))

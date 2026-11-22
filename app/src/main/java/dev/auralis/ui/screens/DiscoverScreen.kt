@@ -45,10 +45,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.auralis.MainViewModel
+import dev.auralis.R
 import dev.auralis.core.formatBytes
 import dev.auralis.core.formatDuration
 import dev.auralis.data.Track
@@ -76,6 +78,7 @@ fun DiscoverScreen(vm: MainViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val appName = stringResource(R.string.app_name)
 
     var query by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
@@ -88,7 +91,7 @@ fun DiscoverScreen(vm: MainViewModel) {
         item {
             PageHeader(
                 title = "Discover",
-                subtitle = "Search YouTube · download with yt-dlp",
+                subtitle = "Search YouTube · download with $appName",
                 trailing = { ConnectionChip(online = discover.online) },
             )
         }
@@ -259,7 +262,7 @@ fun DiscoverScreen(vm: MainViewModel) {
                     Text("Two ways to get music", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Search YouTube for a track, or paste any link. Auralis extracts the audio on your phone with yt-dlp - pick M4A, MP3, Opus or FLAC and a bitrate before saving.",
+                        "Search YouTube for a track, or paste any link. $appName extracts the audio on your phone with yt-dlp - pick M4A, MP3, Opus or FLAC and a bitrate before saving.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary,
                     )
@@ -287,7 +290,7 @@ fun DiscoverScreen(vm: MainViewModel) {
 
         item {
             Text(
-                "No servers. No accounts. Search results and audio travel straight between your phone and YouTube through the local yt-dlp engine.",
+                "No servers. No accounts. Search results and audio travel straight between your phone and YouTube through $appName's local engine.",
                 style = MaterialTheme.typography.labelMedium,
                 color = TextSecondary,
                 modifier = Modifier.padding(top = 4.dp),

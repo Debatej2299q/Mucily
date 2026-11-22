@@ -1,4 +1,4 @@
-# Auralis
+# Mucily
 
 A dark, gradient-soaked music player for Android that treats **mood as both a look and a sound**. It plays the music already on your phone, keeps playlists and favourites locally, and can pull new audio from YouTube using an **on-device yt-dlp engine** — no backend, no API keys, no accounts.
 
@@ -44,8 +44,8 @@ Ten presets repaint the UI and gently retune playback at the same time. Auto-tun
 - YouTube sometimes answers the very first request of a session with a transient `403` while it negotiates a player client. Searches, link lookups and downloads retry that automatically (three attempts, short backoff, resumable partial files), so the error no longer reaches you.
 - Everything degrades gracefully offline: the local library, playlists and moods keep working, and Discover shows an offline banner.
 
-### Share to Auralis
-- Auralis registers as a share target for text, so it appears in YouTube's and any browser's share sheet.
+### Share to Mucily
+- Mucily registers as a share target for text, so it appears in YouTube's and any browser's share sheet.
 - Share a video (or any yt-dlp supported link) and the app opens, reads the link, and queues the download automatically using the format and quality chosen in Discover.
 - The lookup runs on the download engine's own scope, so leaving the app does not cancel the download.
 - No confirmation dialog, no copy-pasting: share → it lands in your downloads and shows up in the library.
@@ -72,10 +72,12 @@ runs as a local process — phone ⇄ YouTube directly
 Grab the APK from a GitHub Actions run or a release, then install it:
 
 ```bash
-adb install -r Auralis-debug.apk
+adb install -r Mucily-debug.apk
 ```
 
 Requires Android 7.0 (API 24) or newer. The debug build installs as `dev.auralis.debug`, so it can live beside a release build.
+
+Already on Auralis? Mucily is the same app under a new name: the package id (`dev.auralis`) is unchanged, so it installs as an update and keeps your library, playlists, likes and downloads.
 
 ## Build it yourself
 
@@ -114,8 +116,8 @@ export AURALIS_KEY_PASSWORD=…
 
 `.github/workflows/android.yml` runs on every push to `main`/`master`, on pull requests, and manually via **Actions → Build APK → Run workflow**.
 
-- **Debug APK** job: builds `assembleDebug` and uploads `Auralis-debug.apk` as the `Auralis-debug-apk` artifact.
-- **Signed release APK** job: runs on tags beginning with `v` (e.g. `v1.0.0`) or when a GitHub Release is published; uploads `Auralis-release-apk` and attaches the APK to the release.
+- **Debug APK** job: builds `assembleDebug` and uploads `Mucily-debug.apk` as the `Mucily-debug-apk` artifact.
+- **Signed release APK** job: runs on tags beginning with `v` (e.g. `v1.0.0`) or when a GitHub Release is published; uploads `Mucily-release-apk` and attaches the APK to the release.
 
 To sign releases in CI, add these repository secrets (Settings → Secrets and variables → Actions):
 
@@ -146,13 +148,13 @@ Without the keystore secret, CI still produces an installable debug-signed relea
 | `INTERNET`, `ACCESS_NETWORK_STATE` | optional YouTube search/download |
 | `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS` | playback reliability and audio effects |
 
-Downloads are written to `Android/data/dev.auralis/files/Music/Auralis/` (app-private external storage) — no broad storage access required.
+Downloads are written to `Android/data/dev.auralis/files/Music/Mucily/` (app-private external storage) — no broad storage access required.
 
 ## Project layout
 
 ```
 app/src/main/java/dev/auralis/
-├── AuralisApp.kt          Application wiring (repository, player, engine, downloads)
+├── MucilyApp.kt          Application wiring (repository, player, engine, downloads)
 ├── MainActivity.kt        Edge-to-edge Compose host
 ├── MainViewModel.kt       UI state and actions
 ├── core/                  Settings, network monitor, formatters, .lrc parser
@@ -176,7 +178,7 @@ Expected — the Python runtime, ffmpeg and QuickJS are unpacked on first use. L
 Open Library and pull to rescan, or check Discover's task card for the error. If the format conversion failed, try M4A or MP3.
 
 **No notification controls.**
-Allow notifications for Auralis (Android 13+). Battery optimisation can also stop background playback on some OEMs; exempt Auralis from battery restrictions.
+Allow notifications for Mucily (Android 13+). Battery optimisation can also stop background playback on some OEMs; exempt Mucily from battery restrictions.
 
 **Nothing in the library.**
 Grant audio permission, then Studio → *Rescan device music*.
@@ -186,6 +188,6 @@ Rebuild with `-Pabis=arm64-v8a,armeabi-v7a,x86_64` (or your host ABI).
 
 ## Legal & licence
 
-- Auralis is free software under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). This is required because it links against `youtubedl-android`, which is GPL-3.0.
-- Auralis is not affiliated with YouTube or yt-dlp. Download only content you have the right to download, and respect YouTube's Terms of Service and your local copyright law.
+- Mucily is free software under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). This is required because it links against `youtubedl-android`, which is GPL-3.0.
+- Mucily is not affiliated with YouTube or yt-dlp. Download only content you have the right to download, and respect YouTube's Terms of Service and your local copyright law.
 - yt-dlp itself is distributed under the Unlicense; ffmpeg components carry their own licences (see the upstream projects).

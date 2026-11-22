@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.auralis.core.ShareInbox
-import dev.auralis.ui.AuralisRoot
+import dev.auralis.ui.MucilyRoot
 
 class MainActivity : ComponentActivity() {
 
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) ShareInbox.submit(sharedText(intent))
         setContent {
             val vm: MainViewModel = viewModel()
-            AuralisRoot(vm)
+            MucilyRoot(vm)
         }
     }
 

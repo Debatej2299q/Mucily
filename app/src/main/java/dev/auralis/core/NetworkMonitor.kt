@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Tracks whether the phone currently has a usable internet connection.
- * Everything online in Auralis is optional: when this is false the app
+ * Everything online in Mucily is optional: when this is false the app
  * simply keeps working with the local library.
  */
 class NetworkMonitor(context: Context) {

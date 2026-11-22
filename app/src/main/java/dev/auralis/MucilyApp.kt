@@ -9,7 +9,7 @@ import dev.auralis.online.DownloadManager
 import dev.auralis.online.YtEngine
 import dev.auralis.player.PlayerController
 
-class AuralisApp : Application() {
+class MucilyApp : Application() {
 
     lateinit var repository: MusicRepository
         private set

@@ -106,7 +106,7 @@ private data class SearchUi(
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val graph = app as AuralisApp
+    private val graph = app as MucilyApp
     private val repo = graph.repository
     private val prefs = graph.preferences
     private val controller: PlayerController = graph.player
@@ -533,7 +533,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Entry point for "Share -> Auralis" from YouTube or any browser.
+     * Entry point for "Share -> Mucily" from YouTube or any browser.
      * The link is resolved with the local yt-dlp engine and queued straight
      * away using the format/quality picked in Discover.
      */

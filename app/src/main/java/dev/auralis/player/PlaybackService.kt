@@ -15,7 +15,7 @@ import dev.auralis.R
  * Hosts the media session so playback keeps going with the screen off and
  * gets proper notification / lock-screen / headset controls.
  *
- * Auralis drives its single ExoPlayer directly instead of talking to the
+ * Mucily drives its single ExoPlayer directly instead of talking to the
  * session through a [androidx.media3.session.MediaController]. Because of
  * that, [onGetSession] is never called by a client and media3 would not know
  * the session exists - which means no notification and no media panel in the

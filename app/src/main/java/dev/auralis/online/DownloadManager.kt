@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import dev.auralis.R
 import dev.auralis.core.NetworkMonitor
 import dev.auralis.core.formatBytes
 import dev.auralis.data.MusicRepository
@@ -90,6 +91,9 @@ class DownloadManager(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val gate = Mutex()
+
+    /** Shown as the album / tag on downloaded tracks. */
+    private val appName = context.getString(R.string.app_name)
 
     private val _tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
     val tasks: StateFlow<List<DownloadTask>> = _tasks.asStateFlow()
@@ -285,7 +289,7 @@ class DownloadManager(
                     uri = Uri.fromFile(audio).toString(),
                     title = title,
                     artist = artist,
-                    album = "yt-dlp",
+                    album = appName,
                     durationMs = duration,
                     artworkUri = thumbnail?.let { Uri.fromFile(it).toString() },
                     source = SOURCE_DOWNLOAD,

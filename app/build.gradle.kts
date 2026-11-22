@@ -27,8 +27,8 @@ android {
         applicationId = "dev.auralis"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
 
         vectorDrawables { useSupportLibrary = true }
 
@@ -39,7 +39,7 @@ android {
 
     signingConfigs {
         if (keystorePath != null) {
-            create("auralisRelease") {
+            create("mucilyRelease") {
                 storeFile = file(keystorePath)
                 storePassword = System.getenv("AURALIS_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("AURALIS_KEY_ALIAS")
@@ -63,7 +63,7 @@ android {
             )
             // Signed with your keystore when AURALIS_KEYSTORE is set, otherwise
             // falls back to the debug key so CI always produces an installable APK.
-            signingConfig = signingConfigs.findByName("auralisRelease")
+            signingConfig = signingConfigs.findByName("mucilyRelease")
                 ?: signingConfigs.getByName("debug")
         }
     }

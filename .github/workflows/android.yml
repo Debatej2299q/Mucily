@@ -38,13 +38,13 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/Auralis-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/Mucily-debug.apk
           ls -lh out
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Auralis-debug-apk
+          name: Mucily-debug-apk
           path: out/*.apk
           retention-days: 30
 
@@ -92,14 +92,14 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/Auralis-release.apk || \
-            cp app/build/outputs/apk/release/app-release-unsigned.apk out/Auralis-release.apk
+          cp app/build/outputs/apk/release/app-release.apk out/Mucily-release.apk || \
+            cp app/build/outputs/apk/release/app-release-unsigned.apk out/Mucily-release.apk
           ls -lh out
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Auralis-release-apk
+          name: Mucily-release-apk
           path: out/*.apk
 
       - name: Attach APK to GitHub release

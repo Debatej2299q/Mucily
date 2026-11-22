@@ -19,7 +19,7 @@ val InkCard = Color(0xFF12121B)
 val TextPrimary = Color(0xFFF6F3FF)
 val TextSecondary = Color(0xFF9C99B0)
 
-private val AuralisTypography = Typography(
+private val MucilyTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
@@ -83,7 +83,7 @@ private val AuralisTypography = Typography(
     ),
 )
 
-private val AuralisShapes = Shapes(
+private val MucilyShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
@@ -92,7 +92,7 @@ private val AuralisShapes = Shapes(
 )
 
 @Composable
-fun AuralisTheme(mood: Mood, content: @Composable () -> Unit) {
+fun MucilyTheme(mood: Mood, content: @Composable () -> Unit) {
     val scheme = darkColorScheme(
         primary = mood.accent,
         onPrimary = Color(0xFF0A0710),
@@ -114,8 +114,8 @@ fun AuralisTheme(mood: Mood, content: @Composable () -> Unit) {
     )
     MaterialTheme(
         colorScheme = scheme,
-        typography = AuralisTypography,
-        shapes = AuralisShapes,
+        typography = MucilyTypography,
+        shapes = MucilyShapes,
         content = content,
     )
 }

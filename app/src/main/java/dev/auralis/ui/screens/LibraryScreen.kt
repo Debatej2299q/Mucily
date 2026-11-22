@@ -43,10 +43,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.auralis.MainViewModel
+import dev.auralis.R
 import dev.auralis.core.formatLongDuration
 import dev.auralis.data.Track
 import dev.auralis.ui.components.Artwork
@@ -55,7 +57,7 @@ import dev.auralis.ui.components.PageHeader
 import dev.auralis.ui.components.PillSelector
 import dev.auralis.ui.components.TrackRow
 import dev.auralis.ui.sheets.AddToPlaylistSheet
-import dev.auralis.ui.sheets.AuralisSheet
+import dev.auralis.ui.sheets.MucilySheet
 import dev.auralis.ui.sheets.TextInputDialog
 import dev.auralis.ui.theme.TextPrimary
 import dev.auralis.ui.theme.TextSecondary
@@ -69,6 +71,7 @@ fun LibraryScreen(
     val library by vm.library.collectAsStateWithLifecycle()
     val player by vm.playerState.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
+    val appName = stringResource(R.string.app_name)
 
     var query by remember { mutableStateOf("") }
     var tab by remember { mutableStateOf("songs") }
@@ -175,7 +178,7 @@ fun LibraryScreen(
                             body = if (library.permission) {
                                 "Scan your device, or download something from Discover."
                             } else {
-                                "Auralis only reads the music files you already own."
+                                "$appName only reads the music files you already own."
                             },
                             actionLabel = if (library.permission) "Scan device" else "Allow access",
                             onAction = {
@@ -338,7 +341,7 @@ fun LibraryScreen(
 
     val pendingAction = actionTrack
     if (pendingAction != null) {
-        AuralisSheet(onDismiss = { actionTrack = null }) {
+        MucilySheet(onDismiss = { actionTrack = null }) {
             val track = pendingAction
             Text(
                 track.title,

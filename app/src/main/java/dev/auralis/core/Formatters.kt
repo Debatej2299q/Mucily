@@ -53,15 +53,37 @@ fun relativeTime(context: Context, timeMs: Long): String {
     ).toString()
 }
 
-fun greeting(): String {
+/**
+ * The hour buckets shared by [greeting] and [moodLabel], so the headline and
+ * the mood card never disagree about what time of day it is.
+ */
+private enum class DayPart { EarlyHours, Morning, Afternoon, Evening, LateNight }
+
+private fun dayPart(): DayPart {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     return when {
-        hour < 5 -> "Still awake?"
-        hour < 12 -> "Good morning"
-        hour < 17 -> "Good afternoon"
-        hour < 22 -> "Good evening"
-        else -> "Late night session"
+        hour < 5 -> DayPart.EarlyHours
+        hour < 12 -> DayPart.Morning
+        hour < 17 -> DayPart.Afternoon
+        hour < 22 -> DayPart.Evening
+        else -> DayPart.LateNight
     }
+}
+
+fun greeting(): String = when (dayPart()) {
+    DayPart.EarlyHours -> "Still awake?"
+    DayPart.Morning -> "Good morning"
+    DayPart.Afternoon -> "Good afternoon"
+    DayPart.Evening -> "Good evening"
+    DayPart.LateNight -> "Late night session"
+}
+
+/** "MORNING'S MOOD" / "AFTERNOON'S MOOD" / "EVENING'S MOOD" / "TONIGHT'S MOOD". */
+fun moodLabel(): String = when (dayPart()) {
+    DayPart.EarlyHours, DayPart.LateNight -> "TONIGHT'S MOOD"
+    DayPart.Morning -> "MORNING'S MOOD"
+    DayPart.Afternoon -> "AFTERNOON'S MOOD"
+    DayPart.Evening -> "EVENING'S MOOD"
 }
 
 /** Rough file size for a download at a given bitrate. */

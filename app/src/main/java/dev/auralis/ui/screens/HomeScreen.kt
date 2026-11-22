@@ -42,13 +42,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.auralis.MainViewModel
+import dev.auralis.R
 import dev.auralis.core.formatLongDuration
 import dev.auralis.core.greeting
+import dev.auralis.core.moodLabel
 import dev.auralis.data.Track
 import dev.auralis.ui.components.Artwork
 import dev.auralis.ui.components.EmptyState
@@ -76,6 +79,7 @@ fun HomeScreen(
     val library by vm.library.collectAsStateWithLifecycle()
     val player by vm.playerState.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
+    val appName = stringResource(R.string.app_name)
 
     var showCreatePlaylist by remember { mutableStateOf(false) }
 
@@ -89,7 +93,7 @@ fun HomeScreen(
                 Column(Modifier.weight(1f)) {
                     Text(greeting(), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     Text(
-                        "Auralis",
+                        appName,
                         style = MaterialTheme.typography.headlineLarge,
                         color = TextPrimary,
                     )
@@ -103,6 +107,7 @@ fun HomeScreen(
         item {
             HeroCard(
                 moodGradient = mood.colors,
+                moodLabel = moodLabel(),
                 moodName = mood.name,
                 moodTagline = mood.tagline,
                 moodIcon = mood.icon,
@@ -118,7 +123,7 @@ fun HomeScreen(
                 GlassCard {
                     EmptyState(
                         icon = Icons.Rounded.Favorite,
-                        title = if (library.permission) "Your library is empty" else "Let Auralis see your music",
+                        title = if (library.permission) "Your library is empty" else "Let $appName see your music",
                         body = if (library.permission) {
                             "Scan this device to pull in every song Android already knows about."
                         } else {
@@ -314,6 +319,7 @@ fun HomeScreen(
 @Composable
 private fun HeroCard(
     moodGradient: List<Color>,
+    moodLabel: String,
     moodName: String,
     moodTagline: String,
     moodIcon: ImageVector,
@@ -346,7 +352,7 @@ private fun HeroCard(
         ) {
             Column {
                 Text(
-                    "TONIGHT'S MOOD",
+                    moodLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.72f),
                 )

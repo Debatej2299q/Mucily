@@ -43,17 +43,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.auralis.BuildConfig
 import dev.auralis.MainViewModel
+import dev.auralis.R
 import dev.auralis.core.formatBytes
 import dev.auralis.core.formatLongDuration
 import dev.auralis.ui.components.GlassCard
 import dev.auralis.ui.components.PageHeader
 import dev.auralis.ui.components.SectionHeader
-import dev.auralis.ui.sheets.AuralisSheet
+import dev.auralis.ui.sheets.MucilySheet
 import dev.auralis.ui.sheets.SleepSheet
 import dev.auralis.ui.theme.Mood
 import dev.auralis.ui.theme.MoodCatalog
@@ -70,6 +72,7 @@ fun StudioScreen(
     val mood by vm.mood.collectAsStateWithLifecycle()
     val library by vm.library.collectAsStateWithLifecycle()
     val player by vm.playerState.collectAsStateWithLifecycle()
+    val appName = stringResource(R.string.app_name)
 
     var showSleep by remember { mutableStateOf(false) }
 
@@ -248,7 +251,7 @@ fun StudioScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Auralis", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                            Text(appName, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                             Text(
                                 "v${BuildConfig.VERSION_NAME} · offline-first music player",
                                 style = MaterialTheme.typography.labelMedium,
@@ -258,7 +261,7 @@ fun StudioScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Your music never leaves your phone. The only online part is yt-dlp, which runs locally and talks straight to the source.",
+                        "Your music never leaves your phone. The only online part is $appName's downloader, which runs locally and talks straight to the source.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary,
                     )

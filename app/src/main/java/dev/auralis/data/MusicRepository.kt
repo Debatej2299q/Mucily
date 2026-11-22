@@ -51,7 +51,7 @@ class MusicRepository(
     val downloadsDir: File
         get() {
             val base = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: context.filesDir
-            return File(base, "Auralis").apply { mkdirs() }
+            return File(base, "Mucily").apply { mkdirs() }
         }
 
     private val artworkDir: File

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Auralis"
+rootProject.name = "Mucily"
 include(":app")

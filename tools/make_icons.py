@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the Auralis launcher icons (pure-python PNG writer, no deps)."""
+"""Generates the Mucily launcher icons (pure-python PNG writer, no deps)."""
 import math, os, struct, zlib
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app/src/main/res")

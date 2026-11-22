@@ -150,7 +150,7 @@ fun MiniPlayer(
 }
 
 @Composable
-fun AuralisBottomBar(
+fun MucilyBottomBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
     accent: Color,

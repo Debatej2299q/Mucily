@@ -17,18 +17,20 @@ val targetAbis: List<String> = (project.findProperty("abis") as String?)
     ?.filter { it.isNotEmpty() }
     ?: listOf("arm64-v8a", "armeabi-v7a")
 
-val keystorePath: String? = System.getenv("AURALIS_KEYSTORE")
+val keystorePath: String? = System.getenv("MUCILY_KEYSTORE")
 
 android {
-    namespace = "dev.auralis"
+    namespace = "dev.mucily"
     compileSdk = 35
 
     defaultConfig {
+        // Kept from the previous release on purpose: the install id is the
+        // upgrade key, so existing installs keep their library and downloads.
         applicationId = "dev.auralis"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.3.0"
 
         vectorDrawables { useSupportLibrary = true }
 
@@ -41,9 +43,9 @@ android {
         if (keystorePath != null) {
             create("mucilyRelease") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("AURALIS_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("AURALIS_KEY_ALIAS")
-                keyPassword = System.getenv("AURALIS_KEY_PASSWORD")
+                storePassword = System.getenv("MUCILY_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MUCILY_KEY_ALIAS")
+                keyPassword = System.getenv("MUCILY_KEY_PASSWORD")
             }
         }
     }
@@ -61,7 +63,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Signed with your keystore when AURALIS_KEYSTORE is set, otherwise
+            // Signed with your keystore when MUCILY_KEYSTORE is set, otherwise
             // falls back to the debug key so CI always produces an installable APK.
             signingConfig = signingConfigs.findByName("mucilyRelease")
                 ?: signingConfigs.getByName("debug")

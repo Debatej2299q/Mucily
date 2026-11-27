@@ -10,6 +10,6 @@
 -keep @androidx.room.Entity class * { *; }
 
 # Media3 session service is instantiated by the system.
--keep class dev.auralis.player.PlaybackService { *; }
+-keep class dev.mucily.player.PlaybackService { *; }
 -keep class androidx.media3.session.** { *; }
 -dontwarn androidx.media3.**

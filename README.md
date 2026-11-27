@@ -38,6 +38,7 @@ Ten presets repaint the UI and gently retune playback at the same time. Auto-tun
 - Paste any YouTube link (watch, youtu.be, Shorts, embed) and fetch its metadata.
 - Choose **M4A / MP3 / OPUS / FLAC** and a bitrate (best, 320, 256, 192, 128 kbps), see an estimated size, then download.
 - Sequential download queue with live progress, ETA, cancel and dismiss.
+- One-tap **Clear** on results (the field's × or the Clear action) stops an in-flight search and wipes the list.
 - Files land in the app's private external music folder, so **no storage permission is needed for downloads**.
 - Audio thumbnails are written next to the track and used as artwork.
 - The bundled engine is **yt-dlp 2025.11.12** (from [github.com/yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp)). A button in Discover pulls the latest release binary when YouTube changes something.
@@ -75,17 +76,17 @@ Grab the APK from a GitHub Actions run or a release, then install it:
 adb install -r Mucily-debug.apk
 ```
 
-Requires Android 7.0 (API 24) or newer. The debug build installs as `dev.auralis.debug`, so it can live beside a release build.
+Requires Android 7.0 (API 24) or newer. Debug builds use a `.debug` suffix, so they can live beside a release install.
 
-Already on Auralis? Mucily is the same app under a new name: the package id (`dev.auralis`) is unchanged, so it installs as an update and keeps your library, playlists, likes and downloads.
+Upgrading from an earlier build? Mucily keeps the same install id (`dev.auralis`), so it installs as an update and keeps your library, playlists, likes and downloads.
 
 ## Build it yourself
 
 You need JDK 17 and the Android SDK (platform 35, build-tools matching AGP 8.7.3).
 
 ```bash
-git clone <your-fork-url> auralis
-cd auralis
+git clone <your-fork-url> mucily
+cd mucily
 ./gradlew :app:assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -105,10 +106,10 @@ Release build:
 Without a keystore the release build falls back to the debug signing key, so the APK is always installable. For a proper signature, set:
 
 ```bash
-export AURALIS_KEYSTORE=/absolute/path/auralis.jks
-export AURALIS_KEYSTORE_PASSWORD=…
-export AURALIS_KEY_ALIAS=…
-export AURALIS_KEY_PASSWORD=…
+export MUCILY_KEYSTORE=/absolute/path/mucily.jks
+export MUCILY_KEYSTORE_PASSWORD=…
+export MUCILY_KEY_ALIAS=…
+export MUCILY_KEY_PASSWORD=…
 ./gradlew :app:assembleRelease
 ```
 
@@ -123,17 +124,19 @@ To sign releases in CI, add these repository secrets (Settings → Secrets and v
 
 | Secret | Meaning |
 | --- | --- |
-| `AURALIS_KEYSTORE_BASE64` | `base64 -w0 auralis.jks` output |
-| `AURALIS_KEYSTORE_PASSWORD` | keystore password |
-| `AURALIS_KEY_ALIAS` | key alias |
-| `AURALIS_KEY_PASSWORD` | key password |
+| `MUCILY_KEYSTORE_BASE64` | `base64 -w0 mucily.jks` output |
+| `MUCILY_KEYSTORE_PASSWORD` | keystore password |
+| `MUCILY_KEY_ALIAS` | key alias |
+| `MUCILY_KEY_PASSWORD` | key password |
+
+If you previously created signing secrets under older names, re-create them with the `MUCILY_*` names above; the workflow reads only these.
 
 Create a keystore if you do not have one:
 
 ```bash
-keytool -genkeypair -v -keystore auralis.jks -alias auralis \
+keytool -genkeypair -v -keystore mucily.jks -alias mucily \
   -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 auralis.jks   # paste as AURALIS_KEYSTORE_BASE64
+base64 -w0 mucily.jks   # paste as MUCILY_KEYSTORE_BASE64
 ```
 
 Without the keystore secret, CI still produces an installable debug-signed release APK.
@@ -148,12 +151,12 @@ Without the keystore secret, CI still produces an installable debug-signed relea
 | `INTERNET`, `ACCESS_NETWORK_STATE` | optional YouTube search/download |
 | `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS` | playback reliability and audio effects |
 
-Downloads are written to `Android/data/dev.auralis/files/Music/Mucily/` (app-private external storage) — no broad storage access required.
+Downloads are written to `Android/data/<install-id>/files/Music/Mucily/` (app-private external storage) — no broad storage access required.
 
 ## Project layout
 
 ```
-app/src/main/java/dev/auralis/
+app/src/main/java/dev/mucily/
 ├── MucilyApp.kt          Application wiring (repository, player, engine, downloads)
 ├── MainActivity.kt        Edge-to-edge Compose host
 ├── MainViewModel.kt       UI state and actions
@@ -185,6 +188,10 @@ Grant audio permission, then Studio → *Rescan device music*.
 
 **Emulator build fails to run the engine.**
 Rebuild with `-Pabis=arm64-v8a,armeabi-v7a,x86_64` (or your host ABI).
+
+## Credits
+
+Built by [Debatej Dutta](https://github.com/Debatej2299q). The app icon is shown with the build details in Studio → About.
 
 ## Legal & licence
 

@@ -1,4 +1,7 @@
 # Mucily
+<p align="center">
+  <img src="assets/mucily-banner.svg" alt="Mucily Banner" width="100%" />
+</p>
 
 A dark, gradient-soaked music player for Android that treats **mood as both a look and a sound**. It plays the music already on your phone, keeps playlists and favourites locally, and can pull new audio from YouTube using an **on-device yt-dlp engine** — no backend, no API keys, no accounts.
 

@@ -1,4 +1,5 @@
-# Mucily <p align="center">
+# Mucily
+<p align="center">
   <img src="assets/mucily-banner.svg" alt="Mucily Banner" width="100%" />
 </p>
 

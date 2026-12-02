@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="auto" role="img" aria-label="Mucily - Dark gradient music player for Android">
+  <defs>
+    <linearGradient id="bannerBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#24124a" />
+      <stop offset="80%" stop-color="#0a0814" />
+      <stop offset="100%" stop-color="#0a0814" />
+    </linearGradient>
+
+    <linearGradient id="lilacShimmer" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a87cff" stop-opacity="0" />
+      <stop offset="52%" stop-color="#a87cff" stop-opacity="0" />
+      <stop offset="100%" stop-color="#a87cff" stop-opacity="0.55" />
+    </linearGradient>
+
+    <linearGradient id="iconBg" x1="0%" y1="0%" x2="0%" y2="80%">
+      <stop offset="0%" stop-color="#24124a" />
+      <stop offset="100%" stop-color="#0a0814" />
+    </linearGradient>
+
+    <radialGradient id="pinkAura" cx="50%" cy="50%" r="50%">
+      <stop offset="56%" stop-color="#ff7abe" stop-opacity="0" />
+      <stop offset="67%" stop-color="#ff7abe" stop-opacity="0.65" />
+      <stop offset="78%" stop-color="#ff7abe" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="ambientLeft" cx="20%" cy="50%" r="36%">
+      <stop offset="0%" stop-color="#a87cff" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#a87cff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ambientRight" cx="84%" cy="50%" r="38%">
+      <stop offset="0%" stop-color="#ff7abe" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#ff7abe" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="iconClip">
+      <rect x="0" y="0" width="176" height="176" rx="39.6" ry="39.6" />
+    </clipPath>
+  </defs>
+
+  <!-- Main Banner Canvas -->
+  <rect x="0" y="0" width="1200" height="320" rx="20" fill="url(#bannerBg)" />
+  <rect x="0" y="0" width="1200" height="320" rx="20" fill="url(#ambientLeft)" />
+  <rect x="0" y="0" width="1200" height="320" rx="20" fill="url(#ambientRight)" />
+  <rect x="0" y="0" width="1200" height="320" rx="20" fill="url(#lilacShimmer)" />
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="18.5" fill="none" stroke="#a87cff" stroke-opacity="0.28" stroke-width="2" />
+
+  <!-- Decorative Waveform Echo on Right -->
+  <g transform="translate(1010, 160)" fill="#ffffff">
+    <rect x="-54" y="-19.5" width="8" height="39" rx="4" opacity="0.14" />
+    <rect x="-27" y="-36.3" width="8" height="72.6" rx="4" opacity="0.20" />
+    <rect x="-4" y="-53" width="8" height="106" rx="4" opacity="0.26" />
+    <rect x="19" y="-28.8" width="8" height="57.6" rx="4" opacity="0.18" />
+    <rect x="46" y="-15.8" width="8" height="31.6" rx="4" opacity="0.12" />
+  </g>
+
+  <!-- Launcher Icon -->
+  <g transform="translate(72, 72)">
+    <g clip-path="url(#iconClip)">
+      <rect x="0" y="0" width="176" height="176" fill="url(#iconBg)" />
+      <rect x="0" y="0" width="176" height="176" fill="url(#lilacShimmer)" />
+
+      <!-- Pink Aura Ring -->
+      <circle cx="88" cy="88" r="58.96" fill="none" stroke="#ff7abe" stroke-width="4.2" stroke-opacity="0.72" />
+      <circle cx="88" cy="88" r="58.96" fill="url(#pinkAura)" />
+
+      <!-- 5 Waveform Bars -->
+      <g fill="#ffffff">
+        <rect x="57.64" y="78.30" width="7.92" height="19.40" rx="3.96" fill-opacity="0.92" />
+        <rect x="70.84" y="69.98" width="7.92" height="36.04" rx="3.96" fill-opacity="1" />
+        <rect x="84.04" y="61.67" width="7.92" height="52.67" rx="3.96" fill-opacity="1" />
+        <rect x="97.24" y="73.68" width="7.92" height="28.64" rx="3.96" fill-opacity="1" />
+        <rect x="110.44" y="80.15" width="7.92" height="15.71" rx="3.96" fill-opacity="0.85" />
+      </g>
+
+      <!-- Subtle Top Inner Highlight -->
+      <rect x="0.7" y="0.7" width="174.6" height="174.6" rx="39.2" ry="39.2" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.4" />
+    </g>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="282" y="132" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.2">
+    Mucily
+  </text>
+  <text x="284" y="176" fill="#e2d9f3" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="23" font-weight="400">
+    A dark, gradient-soaked music player for Android that treats mood as look and sound.
+  </text>
+
+  <!-- Feature Badges -->
+  <g transform="translate(284, 206)" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600">
+    <rect x="0" y="0" width="126" height="34" rx="17" fill="#24124a" fill-opacity="0.85" stroke="#a87cff" stroke-opacity="0.55" />
+    <text x="63" y="22" fill="#d8c4ff" text-anchor="middle">Kotlin · Android</text>
+
+    <rect x="138" y="0" width="184" height="34" rx="17" fill="#24124a" fill-opacity="0.85" stroke="#ff7abe" stroke-opacity="0.55" />
+    <text x="230" y="22" fill="#ffb8dc" text-anchor="middle">Mood &amp; Time Aware</text>
+
+    <rect x="334" y="0" width="144" height="34" rx="17" fill="#24124a" fill-opacity="0.85" stroke="#a87cff" stroke-opacity="0.55" />
+    <text x="406" y="22" fill="#d8c4ff" text-anchor="middle">yt-dlp Audio</text>
+  </g>
+</svg>

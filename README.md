@@ -191,7 +191,7 @@ Rebuild with `-Pabis=arm64-v8a,armeabi-v7a,x86_64` (or your host ABI).
 
 ## Credits
 
-Built by [Debatej Dutta](https://github.com/Debatej2299q). The app icon is shown with the build details in Studio → About.
+Built by [Debatej Dutta](https://github.com/Debatej2299q).
 
 ## Legal & licence
 

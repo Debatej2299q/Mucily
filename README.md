@@ -6,6 +6,23 @@
 
 A dark, gradient-soaked music player for Android that treats **mood as both a look and a sound**. It plays the music already on your phone, keeps playlists and favourites locally, and can pull new audio from YouTube using an **on-device yt-dlp engine** — no backend, no API keys, no accounts.
 
+
+## 🛠️ Tech Stack
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" />
+  <img src="https://img.shields.io/badge/AGP-8.7.3-34A853?style=for-the-badge&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/Jetpack_Compose-UI-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" />
+  <img src="https://img.shields.io/badge/Material_3-UI-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white" />
+  <img src="https://img.shields.io/badge/Media3-1.5.1-E37400?style=for-the-badge&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/Room-2.6.1-795548?style=for-the-badge&logo=sqlite&logoColor=white" />
+  <img src="https://img.shields.io/badge/DataStore-1.1.1-009688?style=for-the-badge&logo=databricks&logoColor=white" />
+  <img src="https://img.shields.io/badge/Coil-2.7.0-0EA5E9?style=for-the-badge&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/youtubedl--android-0.18.1-FF0000?style=for-the-badge&logo=youtube&logoColor=white" />
+  <img src="https://img.shields.io/badge/Compose_BOM-2024.12.01-6750A4?style=for-the-badge&logo=android&logoColor=white" />
+</p>
+
+
 ```
 Library ──► Moods ──► Playback  (+ optional YouTube search / link download)
 ```

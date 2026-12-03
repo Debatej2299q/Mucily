@@ -6,6 +6,10 @@
 
 A dark, gradient-soaked music player for Android that treats **mood as both a look and a sound**. It plays the music already on your phone, keeps playlists and favourites locally, and can pull new audio from YouTube using an **on-device yt-dlp engine** — no backend, no API keys, no accounts.
 
+```
+Library ──► Moods ──► Playback  (+ optional YouTube search / link download)
+```
+
 
 ## 🛠️ Tech Stack
 
@@ -22,10 +26,6 @@ A dark, gradient-soaked music player for Android that treats **mood as both a lo
   <img src="https://img.shields.io/badge/Compose_BOM-2024.12.01-6750A4?style=for-the-badge&logo=android&logoColor=white" />
 </p>
 
-
-```
-Library ──► Moods ──► Playback  (+ optional YouTube search / link download)
-```
 
 ## Features
 

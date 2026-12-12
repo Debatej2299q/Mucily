@@ -76,7 +76,8 @@ fun StudioScreen(
     val settings by vm.settings.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
     val library by vm.library.collectAsStateWithLifecycle()
-    val player by vm.playerState.collectAsStateWithLifecycle()
+    val player by vm.playback.collectAsStateWithLifecycle()
+    val sleepRemaining by vm.sleepRemaining.collectAsStateWithLifecycle()
     val appName = stringResource(R.string.app_name)
     val context = LocalContext.current
 
@@ -145,8 +146,8 @@ fun StudioScreen(
                     SettingRow(
                         icon = Icons.Rounded.Timer,
                         title = "Sleep timer",
-                        subtitle = if (player.sleepRemaining > 0L) {
-                            "Fading out in ${player.sleepRemaining / 60 + 1} min"
+                        subtitle = if (sleepRemaining > 0L) {
+                            "Fading out in ${sleepRemaining / 60 + 1} min"
                         } else {
                             "Fade out and pause automatically"
                         },
@@ -313,7 +314,7 @@ fun StudioScreen(
 
     if (showSleep) {
         SleepSheet(
-            remainingSeconds = player.sleepRemaining,
+            remainingSeconds = sleepRemaining,
             onDismiss = { showSleep = false },
             onPick = { minutes ->
                 vm.setSleepTimer(minutes)

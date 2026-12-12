@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.mucily.MainViewModel
+import dev.mucily.PlaybackState
 import dev.mucily.ui.components.AmbientBackground
 import dev.mucily.ui.components.MucilyBottomBar
 import dev.mucily.ui.components.MiniPlayer
@@ -52,8 +53,7 @@ import dev.mucily.ui.theme.Ink
 fun MucilyRoot(vm: MainViewModel) {
     val mood by vm.mood.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val player by vm.playerState.collectAsStateWithLifecycle()
-    val library by vm.library.collectAsStateWithLifecycle()
+    val playback by vm.playback.collectAsStateWithLifecycle()
 
     MucilyTheme(mood) {
         val nav = rememberNavController()
@@ -73,7 +73,10 @@ fun MucilyRoot(vm: MainViewModel) {
         ) { granted -> vm.onNotificationPermissionResult(granted) }
 
         LaunchedEffect(Unit) {
-            if (!library.permission && !askedPermission) {
+            // Read the value instead of collecting the whole library here:
+            // every play-count/favourite update would otherwise recompose
+            // the entire navigation tree.
+            if (!vm.library.value.permission && !askedPermission) {
                 askedPermission = true
                 permissionLauncher.launch(vm.requiredPermissions())
             }
@@ -82,8 +85,8 @@ fun MucilyRoot(vm: MainViewModel) {
         // Android 13+: the playback notification needs its own grant. Ask as
         // soon as something starts playing instead of silently hiding the
         // lock-screen / shade controls.
-        LaunchedEffect(player.isPlaying) {
-            if (player.isPlaying && !askedNotifications && !vm.hasNotificationPermission()) {
+        LaunchedEffect(playback.isPlaying) {
+            if (playback.isPlaying && !askedNotifications && !vm.hasNotificationPermission()) {
                 askedNotifications = true
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -120,14 +123,10 @@ fun MucilyRoot(vm: MainViewModel) {
                 bottomBar = {
                     if (showChrome) {
                         Column(Modifier.navigationBarsPadding()) {
-                            val nowPlaying = player.track
-                            if (nowPlaying != null) {
-                                MiniPlayer(
-                                    track = nowPlaying,
-                                    artwork = player.artwork,
-                                    isPlaying = player.isPlaying,
-                                    isBuffering = player.isBuffering,
-                                    progress = player.progress,
+                            if (playback.track != null) {
+                                MiniPlayerHost(
+                                    vm = vm,
+                                    playback = playback,
                                     accent = mood.accent,
                                     onOpen = { nav.navigate("player") },
                                     onToggle = { vm.togglePlay() },
@@ -197,4 +196,37 @@ fun MucilyRoot(vm: MainViewModel) {
             }
         }
     }
+}
+
+/**
+ * Collects the position clock inside the bottom bar, so the tick never
+ * propagates up into the navigation host.
+ */
+@Composable
+private fun MiniPlayerHost(
+    vm: MainViewModel,
+    playback: PlaybackState,
+    accent: Color,
+    onOpen: () -> Unit,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val track = playback.track ?: return
+    val position by vm.positionMs.collectAsStateWithLifecycle()
+    val progress = if (playback.durationMs > 0L) {
+        (position.toFloat() / playback.durationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    MiniPlayer(
+        track = track,
+        artwork = playback.artwork,
+        isPlaying = playback.isPlaying,
+        isBuffering = playback.isBuffering,
+        progress = progress,
+        accent = accent,
+        onOpen = onOpen,
+        onToggle = onToggle,
+        onNext = onNext,
+    )
 }

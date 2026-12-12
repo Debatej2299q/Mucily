@@ -78,22 +78,21 @@ import dev.mucily.ui.theme.TextSecondary
 
 @Composable
 fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
-    val player by vm.playerState.collectAsStateWithLifecycle()
+    val playback by vm.playback.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
-    val library by vm.library.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    val sleepRemaining by vm.sleepRemaining.collectAsStateWithLifecycle()
 
-    val track = player.track
+    val track = playback.track
     var showQueue by remember { mutableStateOf(false) }
     var showTune by remember { mutableStateOf(false) }
     var showSleep by remember { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
     var showAdd by remember { mutableStateOf(false) }
     var lyrics by remember { mutableStateOf<String?>(null) }
-    var scrub by remember { mutableStateOf<Float?>(null) }
 
     LaunchedEffect(track?.id) {
         lyrics = null
-        scrub = null
     }
 
     if (track == null) {
@@ -121,21 +120,28 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
         return
     }
 
-    val art = player.artwork ?: track.artworkUri
+    val art = playback.artwork ?: track.artworkUri
     val context = LocalContext.current
-    val isFavorite = library.tracks.firstOrNull { it.id == track.id }?.favorite == true
+    val isFavorite = track.id in favoriteIds
+    val artRequest = remember(art, context) {
+        ImageRequest.Builder(context)
+            .data(art)
+            .size(512)
+            .crossfade(false)
+            .build()
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val artSize = minOf(maxWidth * 0.82f, maxHeight * 0.36f)
 
         if (!art.isNullOrBlank()) {
             AsyncImage(
-                model = ImageRequest.Builder(context).data(art).crossfade(400).build(),
+                model = artRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(64.dp),
+                    .blur(48.dp),
             )
         }
         Box(
@@ -203,10 +209,12 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
             Spacer(Modifier.weight(0.6f))
 
             Box(contentAlignment = Alignment.Center) {
+                // A soft radial gradient already looks blurred; applying a
+                // real 46dp RenderEffect here was a full-surface GPU pass
+                // just to draw a glow.
                 Box(
                     modifier = Modifier
                         .size(artSize + 46.dp)
-                        .blur(46.dp)
                         .background(
                             Brush.radialGradient(
                                 listOf(mood.accent.copy(alpha = 0.42f), Color.Transparent),
@@ -256,36 +264,12 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
 
             Spacer(Modifier.height(10.dp))
 
-            val progress = scrub ?: player.progress
-            val totalMs = player.durationMs
-            Slider(
-                value = progress,
-                onValueChange = { scrub = it },
-                onValueChangeFinished = {
-                    scrub?.let { vm.seekToFraction(it) }
-                    scrub = null
-                },
-                colors = SliderDefaults.colors(
-                    thumbColor = mood.accent,
-                    activeTrackColor = mood.accent,
-                    inactiveTrackColor = Color.White.copy(alpha = 0.14f),
-                ),
+            PlayerProgress(
+                vm = vm,
+                trackId = track.id,
+                durationMs = playback.durationMs,
+                accent = mood.accent,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    formatDuration((totalMs * progress).toLong()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
-                )
-                Text(
-                    formatDuration(totalMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondary,
-                )
-            }
 
             Spacer(Modifier.height(6.dp))
 
@@ -298,7 +282,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Icon(
                         Icons.Rounded.Shuffle,
                         contentDescription = "Shuffle",
-                        tint = if (player.shuffle) mood.accent else TextSecondary,
+                        tint = if (playback.shuffle) mood.accent else TextSecondary,
                         modifier = Modifier.size(21.dp),
                     )
                 }
@@ -318,7 +302,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
                         .clickable { vm.togglePlay() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (player.isBuffering) {
+                    if (playback.isBuffering) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(26.dp),
                             strokeWidth = 2.5.dp,
@@ -326,7 +310,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
                         )
                     } else {
                         Icon(
-                            imageVector = if (player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = "Play or pause",
                             tint = Color(0xFF120B1E),
                             modifier = Modifier.size(38.dp),
@@ -342,9 +326,9 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
                     )
                 }
                 IconButton(onClick = { vm.cycleRepeat() }) {
-                    val active = player.repeatMode != PlayerController.REPEAT_OFF
+                    val active = playback.repeatMode != PlayerController.REPEAT_OFF
                     Icon(
-                        imageVector = if (player.repeatMode == PlayerController.REPEAT_ONE) {
+                        imageVector = if (playback.repeatMode == PlayerController.REPEAT_ONE) {
                             Icons.Rounded.RepeatOne
                         } else {
                             Icons.Rounded.Repeat
@@ -375,8 +359,8 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
                 PlayerAction(
                     Icons.Rounded.Timer,
-                    if (player.sleepRemaining > 0L) "${player.sleepRemaining / 60 + 1}m" else "Sleep",
-                    player.sleepRemaining > 0L,
+                    if (sleepRemaining > 0L) "${sleepRemaining / 60 + 1}m" else "Sleep",
+                    sleepRemaining > 0L,
                     mood,
                 ) {
                     showSleep = true
@@ -387,7 +371,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
 
     if (showQueue) {
         QueueSheet(
-            queue = player.queue,
+            queue = playback.queue,
             currentId = track.id,
             onDismiss = { showQueue = false },
             onSelect = { index ->
@@ -402,7 +386,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
     if (showTune) {
         TuneSheet(
             mood = mood,
-            currentSpeed = player.speed,
+            currentSpeed = playback.speed,
             onDismiss = { showTune = false },
             onApply = { speed, bass, mid, treble, space, reverb ->
                 vm.applyManualTune(speed, bass, mid, treble, space, reverb)
@@ -412,7 +396,7 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
 
     if (showSleep) {
         SleepSheet(
-            remainingSeconds = player.sleepRemaining,
+            remainingSeconds = sleepRemaining,
             onDismiss = { showSleep = false },
             onPick = { minutes ->
                 vm.setSleepTimer(minutes)
@@ -422,15 +406,10 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
     }
 
     if (showAdd) {
-        AddToPlaylistSheet(
+        AddToPlaylistHost(
+            vm = vm,
             track = track,
-            playlists = library.playlists,
             onDismiss = { showAdd = false },
-            onPick = { playlistId ->
-                vm.addToPlaylist(playlistId, track.id)
-                showAdd = false
-            },
-            onCreateNew = { showAdd = false },
         )
     }
 
@@ -438,13 +417,101 @@ fun PlayerScreen(vm: MainViewModel, onBack: () -> Unit) {
         LaunchedEffect(track.id) {
             if (lyrics == null) lyrics = vm.lyricsFor(track)
         }
-        LyricsSheet(
+        LyricsSheetHost(
+            vm = vm,
             track = track,
             lyrics = lyrics,
-            positionMs = player.positionMs,
             onDismiss = { showLyrics = false },
         )
     }
+}
+
+/**
+ * The only part of the player that follows the clock. Keeping the collector
+ * here means a slider tick repaints the slider, not the whole screen.
+ */
+@Composable
+private fun PlayerProgress(
+    vm: MainViewModel,
+    trackId: Long,
+    durationMs: Long,
+    accent: Color,
+) {
+    val position by vm.positionMs.collectAsStateWithLifecycle()
+    var scrub by remember(trackId) { mutableStateOf<Float?>(null) }
+    val progress = scrub ?: if (durationMs > 0L) {
+        (position.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
+    Slider(
+        value = progress,
+        onValueChange = { scrub = it },
+        onValueChangeFinished = {
+            scrub?.let { vm.seekToFraction(it) }
+            scrub = null
+        },
+        colors = SliderDefaults.colors(
+            thumbColor = accent,
+            activeTrackColor = accent,
+            inactiveTrackColor = Color.White.copy(alpha = 0.14f),
+        ),
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            formatDuration((durationMs * progress).toLong()),
+            style = MaterialTheme.typography.labelMedium,
+            color = TextSecondary,
+        )
+        Text(
+            formatDuration(durationMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = TextSecondary,
+        )
+    }
+}
+
+/**
+ * Collects the playlist list only while the sheet is open, so the player does
+ * not subscribe to the whole library just to add one song.
+ */
+@Composable
+private fun AddToPlaylistHost(
+    vm: MainViewModel,
+    track: Track,
+    onDismiss: () -> Unit,
+) {
+    val library by vm.library.collectAsStateWithLifecycle()
+    AddToPlaylistSheet(
+        track = track,
+        playlists = library.playlists,
+        onDismiss = onDismiss,
+        onPick = { playlistId ->
+            vm.addToPlaylist(playlistId, track.id)
+            onDismiss()
+        },
+        onCreateNew = onDismiss,
+    )
+}
+
+@Composable
+private fun LyricsSheetHost(
+    vm: MainViewModel,
+    track: Track,
+    lyrics: String?,
+    onDismiss: () -> Unit,
+) {
+    val position by vm.positionMs.collectAsStateWithLifecycle()
+    LyricsSheet(
+        track = track,
+        lyrics = lyrics,
+        positionMs = position,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

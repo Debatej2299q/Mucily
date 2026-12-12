@@ -63,7 +63,7 @@ fun PlaylistScreen(
     val summaryFlow = remember(playlistId) { vm.playlistSummary(playlistId) }
     val tracks by tracksFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val summary by summaryFlow.collectAsStateWithLifecycle(initialValue = null)
-    val player by vm.playerState.collectAsStateWithLifecycle()
+    val player by vm.playback.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
 
     var showRename by remember { mutableStateOf(false) }

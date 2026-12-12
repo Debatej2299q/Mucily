@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.mucily.player.AudioProfile
@@ -18,7 +19,11 @@ import dev.mucily.player.AudioProfile
 /**
  * A mood is a look *and* a sound. Picking one repaints the app and gently
  * re-tunes playback (speed, bass, air, space) at the same time.
+ *
+ * [Immutable] lets Compose skip whole subtrees when the mood has not changed
+ * instead of comparing every colour on every recomposition.
  */
+@Immutable
 data class Mood(
     val id: String,
     val name: String,

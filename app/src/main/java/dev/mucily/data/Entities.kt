@@ -1,6 +1,7 @@
 package dev.mucily.data
 
 import android.net.Uri
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -13,6 +14,7 @@ const val SOURCE_DOWNLOAD = "DOWNLOAD"
  * yt-dlp downloads (file:// uris) live in the same table so playlists and
  * favourites can freely mix them.
  */
+@Immutable
 @Entity(
     tableName = "tracks",
     indices = [Index(value = ["uri"], unique = true), Index(value = ["title"]), Index(value = ["favorite"])],
@@ -67,6 +69,7 @@ data class HistoryEntity(
     val playedAt: Long = System.currentTimeMillis(),
 )
 
+@Immutable
 data class PlaylistSummary(
     val id: Long,
     val name: String,
@@ -76,6 +79,7 @@ data class PlaylistSummary(
     val durationMs: Long,
 )
 
+@Immutable
 data class ListenStats(
     val plays: Int = 0,
     val uniqueTracks: Int = 0,

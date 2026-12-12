@@ -1,11 +1,6 @@
 package dev.mucily.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,7 +30,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -52,25 +52,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import dev.mucily.core.formatDuration
 import dev.mucily.data.Track
 import dev.mucily.ui.theme.Mood
 import dev.mucily.ui.theme.TextPrimary
 import dev.mucily.ui.theme.TextSecondary
 
-/** Soft animated colour field that sits behind every screen. */
+/**
+ * Soft colour field behind every screen.
+ *
+ * The drift is deliberately updated at 4 fps instead of 60: the motion takes
+ * 42 seconds, so a quarter-second step is about one pixel and invisible, but
+ * it cuts the amount of full-screen radial-gradient drawing by ~15x. That is
+ * what kept low-end phones hot (and eventually laggy) before.
+ */
 @Composable
 fun AmbientBackground(mood: Mood, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "ambient")
-    val drift by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 42_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "drift",
-    )
+    var drift by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(Unit) {
+        val halfCycle = 42_000L
+        while (isActive) {
+            val elapsed = SystemClock.elapsedRealtime() % (halfCycle * 2)
+            drift = if (elapsed <= halfCycle) {
+                elapsed.toFloat() / halfCycle.toFloat()
+            } else {
+                1f - (elapsed - halfCycle).toFloat() / halfCycle.toFloat()
+            }
+            delay(250L)
+        }
+    }
 
     Canvas(modifier = modifier.fillMaxSize()) {
         drawRect(
@@ -139,7 +152,20 @@ fun Artwork(
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val shape = RoundedCornerShape(corner)
+    // Decode at the exact display size: list covers no longer keep a
+    // full-resolution bitmap in memory, and the request itself is reused
+    // across recompositions. No crossfade because the cover is usually
+    // already cached.
+    val targetPx = with(density) { size.roundToPx() }
+    val request = remember(model, targetPx) {
+        ImageRequest.Builder(context)
+            .data(model)
+            .size(targetPx)
+            .crossfade(false)
+            .build()
+    }
     Box(
         modifier = modifier
             .size(size)
@@ -161,10 +187,7 @@ fun Artwork(
             )
         } else {
             AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(model)
-                    .crossfade(260)
-                    .build(),
+                model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

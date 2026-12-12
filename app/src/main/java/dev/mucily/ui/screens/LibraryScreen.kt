@@ -69,7 +69,7 @@ fun LibraryScreen(
     onRequestPermission: () -> Unit,
 ) {
     val library by vm.library.collectAsStateWithLifecycle()
-    val player by vm.playerState.collectAsStateWithLifecycle()
+    val player by vm.playback.collectAsStateWithLifecycle()
     val mood by vm.mood.collectAsStateWithLifecycle()
     val appName = stringResource(R.string.app_name)
 

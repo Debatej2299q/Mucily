@@ -1,6 +1,7 @@
 package dev.mucily.core
 
 import android.content.Context
+import androidx.compose.runtime.Immutable
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -30,6 +31,7 @@ private fun migrateLegacySettings(context: Context) {
     runCatching { source.copyTo(target, overwrite = true) }
 }
 
+@Immutable
 data class AppSettings(
     val moodId: String = "midnight",
     val autoTune: Boolean = true,

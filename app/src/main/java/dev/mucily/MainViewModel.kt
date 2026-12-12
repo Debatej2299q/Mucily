@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.mucily.core.AppSettings
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
+@Immutable
 data class LibraryState(
     val tracks: List<Track> = emptyList(),
     val liked: List<Track> = emptyList(),
@@ -60,23 +62,20 @@ data class LibraryState(
     val isEmpty: Boolean get() = tracks.isEmpty() && !loading
 }
 
-data class PlayerUiState(
+@Immutable
+data class PlaybackState(
     val track: Track? = null,
     val queue: List<Track> = emptyList(),
     val artwork: String? = null,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
-    val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val shuffle: Boolean = false,
     val repeatMode: Int = 0,
     val speed: Float = 1f,
-    val sleepRemaining: Long = 0L,
-) {
-    val progress: Float
-        get() = if (durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-}
+)
 
+@Immutable
 data class DiscoverState(
     val online: Boolean = true,
     val engine: EngineState = EngineState.Idle,
@@ -130,34 +129,49 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _artwork = MutableStateFlow<String?>(null)
 
-    val playerState: StateFlow<PlayerUiState> = combine(
+    /**
+     * Everything the UI needs about the *song* (not the clock). Keeping the
+     * position out of this flow means lists, the bottom bar and every screen
+     * stop recomposing four times a second while music plays.
+     */
+    val playback: StateFlow<PlaybackState> = combine(
         combine(controller.current, controller.queue, _artwork) { track, queue, art ->
             Triple(track, queue, art)
         },
-        combine(controller.isPlaying, controller.isBuffering, controller.position) { playing, buffering, position ->
-            Triple(playing, buffering, position)
+        combine(controller.isPlaying, controller.isBuffering, controller.duration) { playing, buffering, duration ->
+            Triple(playing, buffering, duration)
         },
-        combine(controller.duration, controller.shuffle, controller.repeatMode) { duration, shuffle, repeat ->
-            Triple(duration, shuffle, repeat)
+        combine(controller.shuffle, controller.repeatMode) { shuffle, repeat ->
+            Pair(shuffle, repeat)
         },
-        combine(controller.speed, controller.sleepRemaining) { speed, sleep ->
-            Pair(speed, sleep)
-        },
-    ) { media, playback, modes, extras ->
-        PlayerUiState(
+        controller.speed,
+    ) { media, state, modes, speed ->
+        PlaybackState(
             track = media.first,
             queue = media.second,
             artwork = media.third,
-            isPlaying = playback.first,
-            isBuffering = playback.second,
-            positionMs = playback.third,
-            durationMs = modes.first.takeIf { it > 0L } ?: (media.first?.durationMs ?: 0L),
-            shuffle = modes.second,
-            repeatMode = modes.third,
-            speed = extras.first,
-            sleepRemaining = extras.second,
+            isPlaying = state.first,
+            isBuffering = state.second,
+            durationMs = state.third.takeIf { it > 0L } ?: (media.first?.durationMs ?: 0L),
+            shuffle = modes.first,
+            repeatMode = modes.second,
+            speed = speed,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaybackState())
+
+    /** Position ticks separately so only the scrubber listens to them. */
+    val positionMs: StateFlow<Long> = controller.position
+
+    /** Sleep countdown ticks once a second; only the timer UI listens. */
+    val sleepRemaining: StateFlow<Long> = controller.sleepRemaining
+
+    /**
+     * Just the liked ids. The player screen needs one boolean, not the whole
+     * library, so it should not recompose whenever a play count changes.
+     */
+    val favoriteIds: StateFlow<Set<Long>> = repo.likedTracks
+        .map { tracks -> tracks.mapTo(HashSet(tracks.size)) { it.id } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     // -------------------------------------------------------------- settings
 
